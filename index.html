@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Ôn Tập - Bài 1: Ngày Gặp Lại</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            overflow: hidden;
+            background-color: #ffffff;
+            border-radius: 8px;
+        }
+        .marquee {
+            font-weight: bold;
+            color: #00008b; /* Dark Blue */
+            font-size: 20px;
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 15s linear infinite;
+            white-space: nowrap;
+        }
+        @keyframes marquee {
+            0%   { transform: translate(0, 0); }
+            100% { transform: translate(-200%, 0); }
+        }
+        h1 {
+            color: #4682b4;
+            text-align: center;
+        }
+        .question-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .options li:hover {
+            background-color: #f1f1f1;
+        }
+        .options li.selected {
+            background-color: #add8e6;
+            border-color: #87ceeb;
+        }
+        .correct {
+            background-color: #90ee90 !important;
+            border-color: #3cb371 !important;
+            color: #006400;
+        }
+        .incorrect {
+            background-color: #ffcccb !important;
+            border-color: #dc143c !important;
+            color: #a52a2a;
+        }
+        .hint-btn {
+            background-color: #ffa500;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .hint-text {
+            color: #6a5acd;
+            background-color: #f0e6ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 5px solid #6a5acd;
+            display: none; /* Ẩn gợi ý ban đầu */
+        }
+        .control-buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .control-buttons button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+        }
+        #reviewBtn, #retryBtn {
+            background-color: #008CBA;
+            display: none; /* Ẩn ban đầu */
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e7f3fe;
+            border-left: 6px solid #2196F3;
+            border-radius: 5px;
+            display: none; /* Ẩn ban đầu */
+        }
+        #result h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <p class="marquee">Design by cô Thuỳ Vinh</p>
+    </div>
+
+    <h1>Bài Ôn Tập: Ngày Gặp Lại</h1>
+    <div id="quiz-container"></div>
+    
+    <div class="control-buttons">
+        <button id="submitBtn">Nộp bài</button>
+        <button id="reviewBtn">Xem lại bài</button>
+        <button id="retryBtn">Làm lại bài</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Thời gian xảy ra câu chuyện giữa Chi và Sơn là lúc nào?",
+            options: ["Giữa kì nghỉ hè", "Khi hết hè, sang đầu thu", "Khi đông đến", "Khi hai bạn còn chưa quen nhau"],
+            answer: "Khi hết hè, sang đầu thu",
+            hint: "Hãy nhớ lại thời điểm các bạn nhỏ thường tựu trường nhé."
+        },
+        {
+            question: "Địa điểm xảy ra câu chuyện giữa Chi và Sơn là ở đâu?",
+            options: ["Nhà Chi", "Nhà Sơn", "Nhà bà của Sơn ở quê", "Cánh đồng"],
+            answer: "Nhà Chi",
+            hint: "Chi đã chạy ra đâu khi thấy Sơn gọi?"
+        },
+        {
+            question: "Chi đã được Sơn cho món quà gì khi hai người gặp lại nhau?",
+            options: ["Một con búp bê", "Một tâm hồn cao thượng", "Một chiếc diều", "Hoa quả hái từ nhà ông bà Sơn"],
+            answer: "Một chiếc diều",
+            hint: "Sơn đã mang món đồ chơi nào từ quê lên để khoe với Chi?"
+        },
+        {
+            question: "Tác giả của bài đọc là ai?",
+            options: ["Cù Chính Lan", "Minh Dương", "Phan Bội Châu", "Hồ Chí Minh"],
+            answer: "Minh Dương",
+            hint: "Tên tác giả được ghi ở cuối bài đọc đó em."
+        },
+        {
+            question: "Khi nghe Sơn kể về những câu chuyện ở quê, Chi cảm thấy sao?",
+            options: ["Chợt thấy buồn", "Vỡ oà cảm xúc", "Vui cùng Sơn", "Khinh bỉ"],
+            answer: "Chợt thấy buồn",
+            hint: "Cảm xúc của Chi có chút thay đổi khi so sánh mùa hè của mình với của bạn."
+        },
+        {
+            question: "Chi sau khi nghe Sơn kể chuyện ở quê đã kể cho Sơn nghe chuyện gì?",
+            options: ["Bố dạy Chi đi xe đạp và giờ Chi đã có thể đạp xe bon bon.", "Mẹ dạy Chi đi xe đạp nhưng giờ Chi vẫn đi chưa vững lắm.", "Bố mẹ đưa Chi về quê chơi ở nhà ông bà như Sơn.", "Chi không kể chuyện gì cả, chỉ buồn trong lòng."],
+            answer: "Bố dạy Chi đi xe đạp và giờ Chi đã có thể đạp xe bon bon.",
+            hint: "Chi cũng có một trải nghiệm mùa hè đáng nhớ của riêng mình."
+        },
+        {
+            question: "Các nhân vật xuất hiện / được đề cập đến trong bài đọc gồm những ai?",
+            options: ["Sơn, ông bà Sơn", "Chi, bố mẹ Chi", "Sơn, Chi, ông bà Sơn, mẹ Sơn, bố Chi, bạn Sơn ở quê.", "Cả A và B."],
+            answer: "Sơn, Chi, ông bà Sơn, mẹ Sơn, bố Chi, bạn Sơn ở quê.",
+            hint: "Hãy liệt kê tất cả những người được nhắc đến trong câu chuyện của cả hai bạn."
+        },
+        {
+            question: "Cánh diều của Sơn khi lên cao được tác giả mô tả như thế nào?",
+            options: ["Như một cánh chim bay giữa trời xanh", "Bay vút trong chiều gió lộng", "Đứng im như ngủ thiếp đi trên bầu trời xanh", "Không bay lên nổi vì ông bà Sơn đã làm cho một chiếc diều quá to"],
+            answer: "Đứng im như ngủ thiếp đi trên bầu trời xanh",
+            hint: "Cánh diều trông rất yên bình khi ở trên cao."
+        },
+        {
+            question: "Chi thấy Sơn có sự thay đổi gì về diện mạo?",
+            options: ["Trắng lên, đẹp trai hơn", "Đen nhẻm, mắt lấp lánh", "Cao hơn, to hơn", "Gầy đi, vui hơn"],
+            answer: "Đen nhẻm, mắt lấp lánh",
+            hint: "Về quê chơi mùa hè thường để lại dấu ấn của nắng trên làn da."
+        },
+        {
+            question: "Tại sao Chi lại cảm thấy buồn khi nghe được câu chuyện của Sơn?",
+            options: ["Vì Chi bị bố mẹ bắt ở nhà tập xe đạp nhưng đến khi biết đi cũng lại chẳng được đi đến đâu xa xôi, không như Sơn được trải nghiệm những hoạt động thú vị.", "Vì Chi cảm thấy mình bị Sơn lừa dối tình cảm.", "Vì con người của Sơn đã thay đổi, không còn là bạn mình như trước nữa.", "Vì Chi cho rằng mình chẳng được đi đâu, việc tập xe ở nhà cũng chẳng vui lắm, chứ không như Sơn được trải nghiệm những hoạt động thú vị."],
+            answer: "Vì Chi cho rằng mình chẳng được đi đâu, việc tập xe ở nhà cũng chẳng vui lắm, chứ không như Sơn được trải nghiệm những hoạt động thú vị.",
+            hint: "Chi đã so sánh kỳ nghỉ hè của mình với những trải nghiệm thú vị của Sơn."
+        },
+        {
+            question: "Câu nói nào của Sơn khiến Chi nhận ra rằng kì nghỉ hè của mình không hề nhàm chán?",
+            options: ["Cho cậu này.", "Nhưng mẹ cậu bảo cậu biết đi xe đạp rồi mà.", "Thế cậu được đạp xe đi khắp nơi mà.", "Tớ thấy là cậu có bao nhiêu là chuyện vui, cậu giấu tớ đúng không?"],
+            answer: "Thế cậu được đạp xe đi khắp nơi mà.",
+            hint: "Sơn đã giúp Chi nhìn ra điều thú vị từ chính hoạt động của Chi."
+        },
+        {
+            question: "Câu “nhưng mùa hè chắc sẽ theo các bạn vào lớp học” có thể được hiểu như thế nào?",
+            options: ["Những câu chuyện, trải nghiệm, kỉ niệm về mùa hè năm đó có thể vẫn còn đọng lại trong tâm trí của các bạn học sinh.", "Người bạn tên “Mùa Hè” có thể sẽ nhập học vào trường của hai bạn.", "Những cuộc chơi của mùa hè vẫn còn đó, hai bạn có thể về quê hay đạp xe thường xuyên trong năm học.", "Không đáp án nào ở trên là đúng."],
+            answer: "Những câu chuyện, trải nghiệm, kỉ niệm về mùa hè năm đó có thể vẫn còn đọng lại trong tâm trí của các bạn học sinh.",
+            hint: "Mùa hè ở đây không phải là một người bạn, mà là những kỷ niệm vui."
+        },
+        {
+            question: "Ý nghĩa của bài đọc là gì?",
+            options: ["Kì nghỉ hè một thời điểm tốt để học sinh có những trải nghiệm thực tế giúp cuộc sống thú vị và vui vẻ hơn.", "Các hoạt động thực tế mang đến cho ta nhiều kỉ niệm, niềm vui và gia tăng khả năng của bản thân.", "Không nhất thiết phải về quê thì mới có được một kì nghỉ hè thú vị.", "Tất cả các đáp án trên."],
+            answer: "Tất cả các đáp án trên.",
+            hint: "Bài đọc mang lại nhiều bài học ý nghĩa về các trải nghiệm mùa hè."
+        },
+        {
+            question: "Câu nào sau đây đúng về các tình tiết trong bài đọc?",
+            options: ["Chi đến thăm Sơn ở bệnh viện sau một mùa hè chơi bời quá mức dẫn đến tai nạn.", "Chi và Sơn đã có những trải nghiệm mùa hè khác nhau.", "Mùa hè chắc chắn sẽ không còn đọng lại trong tâm trí hai bạn.", "Tất cả các đáp án trên."],
+            answer: "Chi và Sơn đã có những trải nghiệm mùa hè khác nhau.",
+            hint: "Mỗi bạn có một câu chuyện mùa hè riêng để kể cho nhau nghe."
+        },
+        {
+            question: "Những chi tiết thể hiện niềm vui khi gặp lại nhau của Chi và Sơn là gì?",
+            options: ["Chi nhìn ra, thấy Sơn giơ chiếc diều rất xinh, vẫy rối rít gọi Chi. Chi mừng rỡ chạy ra.", "Sơn về quê từ mấy năm trước, giờ gặp lại, hai bạn có bao nhiêu chuyện.", "Chi nhìn ra thấy Sơn, người mình yêu, trở lại sau mấy năm biệt tích.", "Sơn cảm thấy vui vì gặp lại Chi nhưng lại buồn cho bạn."],
+            answer: "Chi nhìn ra, thấy Sơn giơ chiếc diều rất xinh, vẫy rối rít gọi Chi. Chi mừng rỡ chạy ra.",
+            hint: "Hãy chú ý đến những hành động và cảm xúc của hai bạn ở đầu câu chuyện."
+        },
+        {
+            question: "Đâu không phải là một hoạt động của Sơn ở quê?",
+            options: ["Sơn theo ông bà đi trồng rau câu cá", "Sơn cùng bạn thả diều", "Sơn nằm lăn ra bãi cỏ mỗi khi diều lên cao", "Sơn nấu cơm cho ông bà"],
+            answer: "Sơn nấu cơm cho ông bà",
+            hint: "Sơn kể rất nhiều hoạt động thú vị ở quê, nhưng có một việc không được nhắc đến."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const submitBtn = document.getElementById('submitBtn');
+    const reviewBtn = document.getElementById('reviewBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const resultContainer = document.getElementById('result');
+
+    let userAnswers = [];
+    let currentQuestions = [];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function loadQuiz() {
+        currentQuestions = shuffle([...quizData]);
+        userAnswers = new Array(currentQuestions.length).fill(null);
+        quizContainer.innerHTML = '';
+        resultContainer.style.display = 'none';
+        submitBtn.style.display = 'inline-block';
+        reviewBtn.style.display = 'none';
+        retryBtn.style.display = 'none';
+
+        currentQuestions.forEach((q, index) => {
+            const questionEl = document.createElement('div');
+            questionEl.className = 'question-container';
+            
+            let optionsHTML = '';
+            q.options.forEach(option => {
+                optionsHTML += `<li data-question="${index}">${option}</li>`;
+            });
+
+            questionEl.innerHTML = `
+                <div class="question-text">${index + 1}. ${q.question}</div>
+                <ul class="options">${optionsHTML}</ul>
+                <button class="hint-btn" data-question="${index}">Gợi ý</button>
+                <div class="hint-text" id="hint-${index}">${q.hint}</div>
+            `;
+            quizContainer.appendChild(questionEl);
+        });
+        
+        addEventListeners();
+    }
+    
+    function addEventListeners() {
+        document.querySelectorAll('.options li').forEach(item => {
+            item.addEventListener('click', event => {
+                const questionIndex = event.target.getAttribute('data-question');
+                
+                // Bỏ chọn các lựa chọn khác trong cùng câu hỏi
+                document.querySelectorAll(`li[data-question="${questionIndex}"]`).forEach(li => li.classList.remove('selected'));
+                
+                // Đánh dấu lựa chọn mới
+                event.target.classList.add('selected');
+                userAnswers[questionIndex] = event.target.innerText;
+            });
+        });
+
+        document.querySelectorAll('.hint-btn').forEach(button => {
+            button.addEventListener('click', event => {
+                const questionIndex = event.target.getAttribute('data-question');
+                const hintEl = document.getElementById(`hint-${questionIndex}`);
+                hintEl.style.display = hintEl.style.display === 'block' ? 'none' : 'block';
+            });
+        });
+    }
+
+    submitBtn.addEventListener('click', () => {
+        let score = 0;
+        let wrongQuestionsInfo = [];
+
+        currentQuestions.forEach((q, index) => {
+            if (userAnswers[index] === q.answer) {
+                score++;
+            } else {
+                wrongQuestionsInfo.push(`<li>Câu ${index + 1}: Nội dung này liên quan đến việc đọc hiểu chi tiết và ghi nhớ các sự kiện trong bài. Em cần đọc kỹ hơn để nắm bắt đúng thông tin nhé.</li>`);
+            }
+        });
+
+        let resultHTML = `<h2>Kết quả của em</h2>
+                          <p><b>Số câu đúng:</b> ${score}/${currentQuestions.length}</p>
+                          <p><b>Số câu sai:</b> ${currentQuestions.length - score}/${currentQuestions.length}</p>`;
+        
+        if (wrongQuestionsInfo.length > 0) {
+            resultHTML += `<h3>Lưu ý cho các câu trả lời sai:</h3><ul>${wrongQuestionsInfo.join('')}</ul>`;
+        } else {
+            resultHTML += `<h3>Tuyệt vời! Em đã trả lời đúng tất cả các câu hỏi.</h3>`;
+        }
+
+        resultContainer.innerHTML = resultHTML;
+        resultContainer.style.display = 'block';
+        submitBtn.style.display = 'none';
+        reviewBtn.style.display = 'inline-block';
+        retryBtn.style.display = 'inline-block';
+        window.scrollTo(0, document.body.scrollHeight);
+    });
+
+    reviewBtn.addEventListener('click', () => {
+        document.querySelectorAll('.options li').forEach(item => {
+            const questionIndex = item.getAttribute('data-question');
+            const questionData = currentQuestions[questionIndex];
+
+            // Nếu là đáp án đúng
+            if (item.innerText === questionData.answer) {
+                item.classList.add('correct');
+            } 
+            // Nếu người dùng chọn sai
+            else if (item.classList.contains('selected')) {
+                item.classList.add('incorrect');
+            }
+        });
+        
+        // Vô hiệu hóa việc chọn lại
+        document.querySelectorAll('.options li').forEach(item => item.style.pointerEvents = 'none');
+        window.scrollTo(0, 0);
+    });
+
+    retryBtn.addEventListener('click', () => {
+        loadQuiz();
+        window.scrollTo(0, 0);
+    });
+
+    // Tải bài trắc nghiệm lần đầu
+    loadQuiz();
+</script>
+
+</body>
+</html>
